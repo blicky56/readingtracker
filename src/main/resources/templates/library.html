@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Library · Readshelf</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}"/>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>"/>
+</head>
+<body>
+
+<nav class="nav">
+    <div class="container nav-inner">
+        <a th:href="@{/}" class="nav-logo">📚 <span>Read</span>shelf</a>
+        <div class="nav-links">
+            <a th:href="@{/library}" class="nav-link active">Library</a>
+            <a th:href="@{/books/search}" class="nav-link">Search</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container" style="padding-top:2rem; padding-bottom:4rem;">
+
+    <div class="page-header">
+        <h1>My Library</h1>
+        <p>Track your reading journey</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid" style="margin-bottom:2rem;">
+        <div class="stat-card">
+            <div class="stat-value" th:text="${stats.read}">0</div>
+            <div class="stat-label">Read</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" style="color:var(--reading)" th:text="${stats.currentlyReading}">0</div>
+            <div class="stat-label">Reading</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" style="color:var(--text-2)" th:text="${stats.toRead}">0</div>
+            <div class="stat-label">To Read</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" style="color:var(--accent)" th:text="${stats.avgRating > 0 ? stats.avgRating : '—'}">—</div>
+            <div class="stat-label">Avg Rating</div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <a th:href="@{/library}"
+           th:classappend="${selectedStatus == null} ? 'active'"
+           class="tab">All</a>
+        <a th:href="@{/library(status='CURRENTLY_READING')}"
+           th:classappend="${selectedStatus?.name() == 'CURRENTLY_READING'} ? 'active'"
+           class="tab">Reading</a>
+        <a th:href="@{/library(status='TO_READ')}"
+           th:classappend="${selectedStatus?.name() == 'TO_READ'} ? 'active'"
+           class="tab">To Read</a>
+        <a th:href="@{/library(status='READ')}"
+           th:classappend="${selectedStatus?.name() == 'READ'} ? 'active'"
+           class="tab">Read</a>
+        <a th:href="@{/library(status='DID_NOT_FINISH')}"
+           th:classappend="${selectedStatus?.name() == 'DID_NOT_FINISH'} ? 'active'"
+           class="tab">Did Not Finish</a>
+    </div>
+
+
+    <div th:if="${books.empty}" class="empty-state">
+        <div class="empty-state-icon">📖</div>
+        <h3>No books here yet</h3>
+        <p style="margin-bottom:1.5rem;">Start by searching for a book to add</p>
+        <a th:href="@{/books/search}" class="btn btn-primary">Search Books</a>
+    </div>
+
+
+    <div th:unless="${books.empty}" class="books-grid">
+        <a th:each="ub : ${books}"
+           th:href="@{/library/{id}(id=${ub.id})}"
+           class="book-card"
+           style="text-decoration:none;">
+
+            <div class="book-cover">
+                <img th:if="${ub.book.coverUrl != null}"
+                     th:src="${ub.book.coverUrl}"
+                     th:alt="${ub.book.title}"/>
+                <div th:unless="${ub.book.coverUrl != null}" class="book-cover-placeholder">📕</div>
+            </div>
+
+            <div class="book-info">
+                <div class="book-title" th:text="${ub.book.title}">Title</div>
+                <div class="book-author" th:text="${ub.book.author}">Author</div>
+
+                <div style="margin-bottom:.5rem;">
+          <span th:with="s=${ub.status.name()}"
+                th:class="${s == 'TO_READ'} ? 'badge badge-to-read' :
+                           (${s == 'CURRENTLY_READING'} ? 'badge badge-reading' :
+                           (${s == 'READ'} ? 'badge badge-read' : 'badge badge-dnf'))"
+                th:text="${s == 'TO_READ'} ? 'To Read' :
+                          (${s == 'CURRENTLY_READING'} ? 'Reading' :
+                          (${s == 'READ'} ? 'Read' : 'Did Not Finish'))">
+          </span>
+                </div>
+
+                <div th:if="${ub.status.name() == 'CURRENTLY_READING' and ub.book.totalPages != null}">
+                    <div class="progress-bar">
+                        <div class="progress-fill" th:style="'width:' + ${ub.progressPercent} + '%'"></div>
+                    </div>
+                    <div style="font-size:.75rem; color:var(--text-3); margin-top:.2rem;">
+                        <span th:text="${ub.pagesRead ?: 0}">0</span> /
+                        <span th:text="${ub.book.totalPages}">0</span> pages
+                        · <span th:text="${ub.progressPercent}">0</span>%
+                    </div>
+                </div>
+
+                <div th:if="${ub.rating != null}" class="stars" style="margin-top:.4rem;">
+          <span th:each="i : ${#numbers.sequence(1, 5)}"
+                th:class="${i <= ub.rating} ? 'star filled' : 'star'"
+                style="cursor:default; font-size:.85rem;">★</span>
+                </div>
+            </div>
+        </a>
+    </div>
+
+</div>
+
+<div id="toast" class="toast"></div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

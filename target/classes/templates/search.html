@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Search · Readshelf</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}"/>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>"/>
+</head>
+<body>
+
+<nav class="nav">
+    <div class="container nav-inner">
+        <a th:href="@{/}" class="nav-logo">📚 <span>Read</span>shelf</a>
+        <div class="nav-links">
+            <a th:href="@{/library}" class="nav-link">Library</a>
+            <a th:href="@{/books/search}" class="nav-link active">Search</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container" style="padding-top:2rem; padding-bottom:4rem;">
+
+    <div class="page-header">
+        <h1>Find a Book</h1>
+        <p>Search across millions of titles from StoryGraph</p>
+    </div>
+
+    <!-- Search form -->
+    <form th:action="@{/books/search}" method="get" style="margin-bottom:2.5rem;">
+        <div style="display:flex; gap:.75rem; align-items:center;">
+            <div class="search-wrap" style="flex:1;">
+                <span class="search-icon">🔍</span>
+                <input class="search-input"
+                       type="text"
+                       name="q"
+                       id="searchInput"
+                       th:value="${query}"
+                       placeholder="Search by title, author..."
+                       autocomplete="off"
+                       autofocus/>
+            </div>
+            <button type="submit" class="btn btn-primary" style="height:52px; padding:0 1.5rem;">Search</button>
+        </div>
+    </form>
+
+    <!-- No results yet -->
+    <div th:if="${query == null}" class="empty-state">
+        <div class="empty-state-icon">🔎</div>
+        <h3>Search for your next read</h3>
+        <p>Type a title or author name above</p>
+    </div>
+
+    <!-- No results found -->
+    <div th:if="${query != null and (results == null or results.empty)}" class="empty-state">
+        <div class="empty-state-icon">😔</div>
+        <h3>No results found</h3>
+        <p th:text="'Nothing matched «' + ${query} + '»'">No results</p>
+    </div>
+
+    <!-- Results -->
+    <div th:if="${results != null and !results.empty}">
+        <p style="margin-bottom:1rem; font-size:.85rem; color:var(--text-3);"
+           th:text="${results.size()} + ' results for «' + ${query} + '»'">Results</p>
+
+        <div class="results-grid">
+            <div th:each="book : ${results}" class="book-card" style="flex-direction:column; padding:1rem;">
+
+                <div style="display:flex; gap:1rem; margin-bottom:1rem;">
+                    <div class="book-cover">
+                        <img th:if="${book.coverUrl != null}"
+                             th:src="${book.coverUrl}"
+                             th:alt="${book.title}"/>
+                        <div th:unless="${book.coverUrl != null}" class="book-cover-placeholder">📕</div>
+                    </div>
+
+                    <div class="book-info">
+                        <div class="book-title" th:text="${book.title}">Title</div>
+                        <div class="book-author" th:text="${book.author}">Author</div>
+                        <div class="book-meta">
+                            <span th:if="${book.totalPages != null}" th:text="${book.totalPages + ' pages'}"></span>
+                            <span th:if="${book.totalPages != null and book.publicationYear != null}"> · </span>
+                            <span th:if="${book.publicationYear != null}" th:text="${book.publicationYear}"></span>
+                        </div>
+                        <div class="genres" th:if="${book.genres != null and !book.genres.empty}">
+                            <span th:each="g : ${book.genres}" class="genre-tag" th:text="${g}">genre</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add to library form -->
+                <div th:if="${book.inLibrary}">
+                    <span class="badge badge-read" style="width:100%; justify-content:center;">✓ In your library</span>
+                </div>
+
+                <form th:unless="${book.inLibrary}"
+                      th:action="@{/books/{id}/add(id=${book.storygraphId})}"
+                      method="post"
+                      style="display:flex; gap:.5rem;">
+                    <select name="status" class="form-select" style="flex:1; padding:.45rem .7rem; font-size:.82rem;">
+                        <option value="TO_READ">To Read</option>
+                        <option value="CURRENTLY_READING">Currently Reading</option>
+                        <option value="READ">Read</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary btn-sm">Add</button>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div id="toast" class="toast"></div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

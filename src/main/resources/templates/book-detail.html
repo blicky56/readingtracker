@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${book.title + ' · Readshelf'}">Book · Readshelf</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}"/>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>"/>
+</head>
+<body>
+
+<nav class="nav">
+    <div class="container nav-inner">
+        <a th:href="@{/}" class="nav-logo">📚 <span>Read</span>shelf</a>
+        <div class="nav-links">
+            <a th:href="@{/library}" class="nav-link">Library</a>
+            <a th:href="@{/books/search}" class="nav-link active">Search</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container" style="padding-top:2rem; padding-bottom:4rem;">
+
+    <div style="margin-bottom:1.5rem;">
+        <a th:href="@{/books/search}" class="btn btn-ghost btn-sm">← Back to Search</a>
+    </div>
+
+    <div class="detail-layout">
+
+        <!-- Cover -->
+        <div>
+            <div class="detail-cover">
+                <img th:if="${book.coverUrl != null}"
+                     th:src="${book.coverUrl}"
+                     th:alt="${book.title}"/>
+                <div th:unless="${book.coverUrl != null}"
+                     style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:4rem;color:var(--text-3);">📕</div>
+            </div>
+
+            <div style="margin-top:1rem; display:flex; flex-direction:column; gap:.4rem; text-align:center;">
+                <div th:if="${book.totalPages != null}"
+                     style="font-size:.82rem; color:var(--text-3);"
+                     th:text="${book.totalPages + ' pages'}"></div>
+                <div th:if="${book.publicationYear != null}"
+                     style="font-size:.82rem; color:var(--text-3);"
+                     th:text="${book.publicationYear}"></div>
+            </div>
+        </div>
+
+        <!-- Main -->
+        <div class="detail-main">
+
+            <div>
+                <div class="genres" th:if="${book.genres != null and !book.genres.empty}">
+                    <span th:each="g : ${book.genres}" class="genre-tag" th:text="${g}">genre</span>
+                </div>
+                <h1 style="margin:.5rem 0 .3rem;" th:text="${book.title}">Title</h1>
+                <p style="font-size:1rem; color:var(--text-2);" th:text="${book.author}">Author</p>
+            </div>
+
+            <!-- Description -->
+            <div th:if="${book.description != null and !book.description.isBlank()}">
+                <h3 style="margin-bottom:.75rem; color:var(--text-2); font-size:.8rem; letter-spacing:.08em; text-transform:uppercase;">Description</h3>
+                <p class="description" th:text="${book.description}">...</p>
+            </div>
+
+            <hr class="divider"/>
+
+            <!-- Already in library -->
+            <div th:if="${inLibrary}" class="card" style="padding:1.25rem;">
+                <p style="margin-bottom:.75rem; color:var(--success);">✓ This book is already in your library</p>
+                <a th:href="@{/library}" class="btn btn-ghost btn-sm">Go to Library</a>
+            </div>
+
+            <!-- Add to library -->
+            <div th:unless="${inLibrary}">
+                <h3 style="margin-bottom:1rem;">Add to Library</h3>
+                <form th:action="@{/books/{id}/add(id=${book.storygraphId})}" method="post"
+                      style="display:flex; gap:.75rem; align-items:center; flex-wrap:wrap;">
+                    <select name="status" class="form-select" style="flex:1; min-width:180px;">
+                        <option value="TO_READ">To Read</option>
+                        <option value="CURRENTLY_READING">Currently Reading</option>
+                        <option value="READ">Already Read</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">Add to Library</button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

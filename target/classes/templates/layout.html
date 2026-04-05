@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${pageTitle != null ? pageTitle + ' · Readshelf' : 'Readshelf'}">Readshelf</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}"/>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>"/>
+</head>
+<body>
+
+<nav class="nav">
+    <div class="container nav-inner">
+        <a th:href="@{/}" class="nav-logo">📚 <span>Read</span>shelf</a>
+        <div class="nav-links">
+            <a th:href="@{/library}"
+               th:classappend="${activePage == 'library'} ? 'active'"
+               class="nav-link">Library</a>
+            <a th:href="@{/books/search}"
+               th:classappend="${activePage == 'search'} ? 'active'"
+               class="nav-link">Search</a>
+        </div>
+    </div>
+</nav>
+
+<main th:fragment="main-content">
+    <div class="container" style="padding-top:2rem; padding-bottom:4rem;">
+        <th:block th:replace="${content}"/>
+    </div>
+</main>
+
+<div id="toast" class="toast"></div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

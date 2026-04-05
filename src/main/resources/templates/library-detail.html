@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${userBook.book.title + ' · Readshelf'}">Book · Readshelf</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}"/>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>"/>
+</head>
+<body>
+
+<nav class="nav">
+    <div class="container nav-inner">
+        <a th:href="@{/}" class="nav-logo">📚 <span>Read</span>shelf</a>
+        <div class="nav-links">
+            <a th:href="@{/library}" class="nav-link active">Library</a>
+            <a th:href="@{/books/search}" class="nav-link">Search</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container" style="padding-top:2rem; padding-bottom:4rem;">
+
+    <div style="margin-bottom:1.5rem;">
+        <a th:href="@{/library}" class="btn btn-ghost btn-sm">← Back to Library</a>
+    </div>
+
+    <div class="detail-layout">
+
+        <!-- Cover -->
+        <div>
+            <div class="detail-cover">
+                <img th:if="${userBook.book.coverUrl != null}"
+                     th:src="${userBook.book.coverUrl}"
+                     th:alt="${userBook.book.title}"/>
+                <div th:unless="${userBook.book.coverUrl != null}"
+                     style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:4rem;color:var(--text-3);">📕</div>
+            </div>
+
+            <!-- Quick stats -->
+            <div style="margin-top:1rem; display:flex; flex-direction:column; gap:.5rem;">
+                <div th:if="${userBook.book.totalPages != null}"
+                     style="font-size:.8rem; color:var(--text-3); text-align:center;">
+                    <span th:text="${userBook.book.totalPages}">0</span> pages
+                </div>
+                <div th:if="${userBook.book.publicationYear != null}"
+                     style="font-size:.8rem; color:var(--text-3); text-align:center;"
+                     th:text="${userBook.book.publicationYear}">2024</div>
+            </div>
+        </div>
+
+        <!-- Main -->
+        <div class="detail-main">
+            <div>
+                <div class="genres" th:if="${userBook.book.genres != null and !userBook.book.genres.empty}">
+                    <span th:each="g : ${userBook.book.genres}" class="genre-tag" th:text="${g}">genre</span>
+                </div>
+                <h1 style="margin:.5rem 0 .3rem;" th:text="${userBook.book.title}">Title</h1>
+                <p style="font-size:1rem; color:var(--text-2);" th:text="${userBook.book.author}">Author</p>
+            </div>
+
+            <!-- Description -->
+            <div th:if="${userBook.book.description != null and !userBook.book.description.isBlank()}">
+                <h3 style="margin-bottom:.75rem; color:var(--text-2); font-size:.8rem; letter-spacing:.08em; text-transform:uppercase;">Description</h3>
+                <p class="description" th:text="${userBook.book.description}">...</p>
+            </div>
+
+            <hr class="divider"/>
+
+            <!-- Edit form -->
+            <div>
+                <h3 style="margin-bottom:1rem;">Reading Progress</h3>
+                <form th:action="@{/library/{id}/update(id=${userBook.id})}" method="post">
+
+                    <!-- Status -->
+                    <div class="form-group">
+                        <label class="form-label" for="status">Status</label>
+                        <select id="status" name="status" class="form-select">
+                            <option th:each="s : ${statuses}"
+                                    th:value="${s.name()}"
+                                    th:text="${
+                        s.name() == 'TO_READ' ? 'To Read' :
+                        s.name() == 'CURRENTLY_READING' ? 'Currently Reading' :
+                        s.name() == 'READ' ? 'Read' : 'Did Not Finish'
+                      }"
+                                    th:selected="${s == userBook.status}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- Pages read -->
+                    <div class="form-group" th:if="${userBook.book.totalPages != null}">
+                        <label class="form-label" for="pagesRead">
+                            Pages read
+                            <span style="color:var(--text-3); font-weight:400;">
+                / <span id="totalPages" th:text="${userBook.book.totalPages}">0</span>
+              </span>
+                        </label>
+                        <input id="pagesRead" name="pagesRead" type="number" class="form-input"
+                               th:value="${userBook.pagesRead ?: 0}"
+                               min="0" th:max="${userBook.book.totalPages}"/>
+                        <div class="progress-bar" style="margin-top:.4rem;">
+                            <div id="progressFill" class="progress-fill"
+                                 th:style="'width:' + ${userBook.progressPercent} + '%'"></div>
+                        </div>
+                        <div style="font-size:.75rem; color:var(--text-3); margin-top:.3rem;">
+                            <span id="progressLabel" th:text="${userBook.progressPercent + '%'}">0%</span>
+                        </div>
+                    </div>
+
+                    <!-- Rating -->
+                    <div class="form-group">
+                        <label class="form-label">Rating</label>
+                        <div class="star-rating" style="display:flex; align-items:center; gap:.5rem;">
+                            <div class="stars">
+                                <span th:each="i : ${#numbers.sequence(1,5)}" class="star">★</span>
+                            </div>
+                            <input type="hidden" name="rating" th:value="${userBook.rating ?: 0}"/>
+                            <span style="font-size:.8rem; color:var(--text-3);"
+                                  th:text="${userBook.rating != null ? userBook.rating + '/5' : 'Not rated'}">Not rated</span>
+                        </div>
+                    </div>
+
+                    <!-- Dates -->
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                        <div class="form-group">
+                            <label class="form-label" for="startedAt">Started</label>
+                            <input id="startedAt" name="startedAt" type="date" class="form-input"
+                                   th:value="${userBook.startedAt}"/>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="finishedAt">Finished</label>
+                            <input id="finishedAt" name="finishedAt" type="date" class="form-input"
+                                   th:value="${userBook.finishedAt}"/>
+                        </div>
+                    </div>
+
+                    <!-- Notes -->
+                    <div class="form-group">
+                        <label class="form-label" for="notes">Notes</label>
+                        <textarea id="notes" name="notes" class="form-textarea"
+                                  placeholder="Thoughts, quotes, anything..."
+                                  th:text="${userBook.notes}"></textarea>
+                    </div>
+
+                    <div style="display:flex; gap:.75rem;">
+                        <button type="submit" class="btn btn-primary">Save changes</button>
+                        <a th:href="@{/library}" class="btn btn-ghost">Cancel</a>
+                    </div>
+                </form>
+            </div>
+
+            <hr class="divider"/>
+
+            <!-- Danger zone -->
+            <div>
+                <form th:action="@{/library/{id}/delete(id=${userBook.id})}" method="post">
+                    <button type="submit" class="btn btn-danger btn-sm"
+                            data-confirm="Remove this book from your library?">
+                        Remove from library
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>
